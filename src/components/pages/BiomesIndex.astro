@@ -9,6 +9,7 @@ interface Props { lang?: 'en' | 'es' }
 const { lang = 'en' } = Astro.props;
 const SHOT_BY_SLUG: Record<string, string> = { 'lush-caves': 'biomes-lush-caves', 'jungle': 'biomes-jungle', 'taiga': 'biomes-taiga', 'deep-dark': 'biomes-deep-dark', 'nether-wastes': 'guides-nether', 'the-end': 'structures-end-city', 'plains': 'biomes-plains', 'desert': 'structures-desert-temple', 'windswept-hills': 'biomes-windswept-hills', 'forest': 'biomes-forest', 'mushroom-fields': 'biomes-mushroom-fields', 'swamp': 'biomes-swamp', 'ice-spikes': 'biomes-frozen-ocean' };
 const thumb = (slug: string) => { const id = SHOT_BY_SLUG[slug]; const sh = id && shots.find(x => x.id === id); return sh ? '/screenshots/' + sh.file + '?v=20260922' : `/biome-art/${slug}.png`; };
+const thumbSet = (slug: string) => { const id = SHOT_BY_SLUG[slug]; const sh = id && shots.find(x => x.id === id); if (!sh) return undefined; const base = '/screenshots/' + sh.file.replace(/\.webp$/, ''); return [480, 720, 960].map(w => `${base}-${w}.webp?v=20260922 ${w}w`).join(', '); };
 const S = lang === 'es' ? {
   title: 'Biomas de Minecraft',
   description: 'Guía de biomas de Minecraft: recursos, mobs, estructuras y consejos para llanuras, desierto, jungla, badlands, deep dark, pantano y más. Java y Bedrock.',
@@ -37,7 +38,7 @@ const S = lang === 'es' ? {
     <div class="grid-cards">
       {biomes.map(b => (
         <a class="card" href={lang === 'es' ? `/es/biomes/${b.slug}/` : `/biomes/${b.slug}/`}>
-          <img src={thumb(b.slug)} alt={`Minecraft ${b.name} biome`} width="256" height="144" loading="lazy" style={`width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:8px;${SHOT_BY_SLUG[b.slug] ? "" : "image-rendering:pixelated"}`} />
+          <img src={thumb(b.slug)} srcset={thumbSet(b.slug)} sizes="(max-width: 640px) 92vw, 300px" alt={`Minecraft ${b.name} biome`} width="256" height="144" loading="lazy" decoding="async" style={`width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:8px;${SHOT_BY_SLUG[b.slug] ? "" : "image-rendering:pixelated"}`} />
           <h3>{b.name}</h3>
           <p>{(lang === 'es' && (biomesEs as any)[b.slug] ? (biomesEs as any)[b.slug].description : b.description).split('.')[0]}.</p>
         </a>

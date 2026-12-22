@@ -17,6 +17,7 @@ interface Props { lang?: 'en' | 'es' }
 const { lang = 'en' } = Astro.props;
 const isES = lang === 'es';
 const BIOME_SHOTS: Record<string, string> = { 'lush-caves': 'biomes-lush-caves', 'jungle': 'biomes-jungle', 'taiga': 'biomes-taiga', 'deep-dark': 'biomes-deep-dark', 'nether-wastes': 'guides-nether', 'the-end': 'structures-end-city', 'plains': 'biomes-plains', 'desert': 'structures-desert-temple', 'windswept-hills': 'biomes-windswept-hills', 'forest': 'biomes-forest', 'mushroom-fields': 'biomes-mushroom-fields', 'swamp': 'biomes-swamp', 'ice-spikes': 'biomes-frozen-ocean' };
+const shotSet = (file: string) => [480, 720, 960].map(w => `/screenshots/${file.replace(/\.webp$/, '')}-${w}.webp?v=20260922 ${w}w`).join(', ');
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'WebSite',
   name: 'Minepedia', url: 'https://minepedia.app/',
@@ -88,7 +89,7 @@ const S = lang === 'es' ? {
 ---
 <Base title={S.title} description={S.description} canonicalPath={S.canonical} lang={lang} altPath={S.alt} jsonLd={jsonLd}>
   <section class="herov2">
-    <img class="herov2-bg" src="/screenshots/hero-obsidian-sunset.webp?v=20260922" alt="Real Minecraft gameplay in 4K: a diagonal obsidian bridge over the ocean at sunset" width="2560" height="1440" loading="eager" />
+    <img class="herov2-bg" src="/screenshots/hero-obsidian-sunset.webp?v=20260922" srcset="/screenshots/hero-obsidian-sunset-960.webp?v=20260922 960w, /screenshots/hero-obsidian-sunset-1280.webp?v=20260922 1280w, /screenshots/hero-obsidian-sunset-1600.webp?v=20260922 1600w, /screenshots/hero-obsidian-sunset.webp?v=20260922 2560w" sizes="100vw" alt="Real Minecraft gameplay in 4K: a diagonal obsidian bridge over the ocean at sunset" width="2560" height="1440" loading="eager" fetchpriority="high" />
     <div class="herov2-inner container">
       <h1>{S.h1}</h1>
       <p>{S.heroP}</p>
@@ -176,7 +177,7 @@ const S = lang === 'es' ? {
           const sh = shotId && shots.find(x => x.id === shotId);
           const src = sh ? '/screenshots/' + sh.file + '?v=20260922' : `/biome-art/${sl}.png`;
           return (
-          <a class="biome-chip" href={`${P}/biomes/${sl}/`}><img src={src} alt={`Minecraft ${sl} biome`} width="256" height="144" loading="lazy" style={sh ? '' : 'image-rendering:pixelated'} /><span>{biomes.find(b => b.slug === sl)?.name ?? sl}</span></a>
+          <a class="biome-chip" href={`${P}/biomes/${sl}/`}><img src={src} srcset={sh ? shotSet(sh.file) : undefined} sizes="(max-width: 640px) 45vw, 220px" alt={`Minecraft ${sl} biome`} width="256" height="144" loading="lazy" decoding="async" style={sh ? '' : 'image-rendering:pixelated'} /><span>{biomes.find(b => b.slug === sl)?.name ?? sl}</span></a>
           );
         })}
       </div>
